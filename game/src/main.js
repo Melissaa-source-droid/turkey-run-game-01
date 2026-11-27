@@ -10,6 +10,7 @@ import { BEST_KEY, STEP } from './config.js';
 import { createRandom } from './random.js';
 import {
   createWorld, EVENT_HIT, EVENT_OVER, EVENT_PICKUP, EVENT_RUSH, EVENT_WIN, EVENT_DODGE,
+  EVENT_NEAR_MISS,
 } from './world.js';
 import {
   ACTION_JUMP, ACTION_SLIDE, ACTION_CONFIRM, ACTION_PAUSE, ACTION_MUTE, ACTION_RESTART,
@@ -133,7 +134,7 @@ function runGame() {
           if (events & EVENT_OVER) break;
         }
         if (events & EVENT_PICKUP) audio.pickup();
-        if (events & EVENT_DODGE) audio.dodge();
+        if (events & (EVENT_DODGE | EVENT_NEAR_MISS)) audio.dodge();
         if (events & EVENT_RUSH) audio.rush();
         if (events & EVENT_HIT) {
           audio.hit();

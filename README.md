@@ -27,7 +27,9 @@ nothing fetched from the network.
 
 - **Hazards:** fences, hay bales, the rolling oven (jump them), the carving
   knife (slide under it — never jump into it), mud puddles (they slow you
-  down and let the farmer gain).
+  down and let the farmer gain). Jump a fence, bale or oven by a whisker
+  (under 26 px of clearance) for a **CLOSE! +15** near-miss bonus on top of
+  the +5 dodge.
 - **Pickups:** corn (+10, pushes the farmer back), pumpkin pie (+25), golden
   feather (+50). Fill the gobble meter for a 5-second **GOBBLE RUSH**:
   double points and a burst of speed.

@@ -57,10 +57,15 @@ export const SPAWN = {
 /** Points for dodging a hazard cleanly and for each pickup. */
 export const POINTS = {
   dodge: 5,
+  /** Extra points for clearing a jump-over hazard by a whisker. */
+  nearMiss: 15,
   corn: 10,
   pie: 25,
   feather: 50,
 };
+
+/** A jump-over hazard cleared by less than this many pixels is a near miss. */
+export const NEAR_MISS_MAX_GAP = 26;
 
 /** Corn fills the gobble meter; a full meter triggers a 5 s GOBBLE RUSH. */
 export const GOBBLE = { corn: 9, pie: 22, feather: 34, rushSeconds: 5 };

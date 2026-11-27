@@ -3,6 +3,7 @@
 
 import {
   FIELD, PLAYER, LIVES, FARMER, WIN_DISTANCE, SPEED, LEVEL, SPAWN, POINTS, GOBBLE, POOL_SIZE,
+  NEAR_MISS_MAX_GAP,
 } from './config.js';
 
 export const EVENT_HIT = 1;
@@ -11,6 +12,7 @@ export const EVENT_PICKUP = 4;
 export const EVENT_RUSH = 8;
 export const EVENT_WIN = 16;
 export const EVENT_DODGE = 32;
+export const EVENT_NEAR_MISS = 64;
 
 export const KIND_FENCE = 'fence';
 export const KIND_BALE = 'bale';
@@ -26,7 +28,7 @@ function makePool() {
   for (let i = 0; i < POOL_SIZE; i += 1) {
     pool.push({
       active: false, kind: KIND_FENCE, x: 0, y: 0, width: 0, height: 0,
-      speed: 0, passed: false, bob: 0, seed: 0,
+      speed: 0, passed: false, bob: 0, seed: 0, nearGap: Infinity,
     });
   }
   return pool;
@@ -75,6 +77,7 @@ export function createWorld(random) {
     item.active = true;
     item.kind = kind;
     item.passed = false;
+    item.nearGap = Infinity;
     item.seed = random.next() * Math.PI * 2;
     item.bob = 0;
     item.x = FIELD.width + 40;
@@ -363,7 +366,29 @@ export function createWorld(random) {
         if (item.kind !== KIND_CORN && item.kind !== KIND_PIE && item.kind !== KIND_FEATHER) {
           state.score += POINTS.dodge * (state.rush > 0 ? 2 : 1);
           events |= EVENT_DODGE;
+          // A jump-over hazard cleared by a whisker is a near miss: the jump
+          // was timed tight, so it pays extra and says so. Knives and puddles
+          // are excluded — sliding under a knife is the safe play, not a gamble.
+          if (
+            (item.kind === KIND_FENCE || item.kind === KIND_BALE || item.kind === KIND_OVEN)
+            && item.nearGap < NEAR_MISS_MAX_GAP
+          ) {
+            const bonus = POINTS.nearMiss * (state.rush > 0 ? 2 : 1);
+            state.score += bonus;
+            flash(`CLOSE! +${bonus}`, 1.2);
+            events |= EVENT_NEAR_MISS;
+          }
         }
+      }
+      // While a jump-over hazard is alongside the turkey, remember the
+      // tightest vertical clearance — the near-miss margin when it passes.
+      // A gap down to -4 px still counts: the collision check forgives 4 px,
+      // so a graze that close survived by a feather.
+      if (!item.passed
+        && (item.kind === KIND_FENCE || item.kind === KIND_BALE || item.kind === KIND_OVEN)
+        && item.x < px + pw && item.x + item.width > px) {
+        const gap = item.y - (py + ph);
+        if (gap >= -4 && gap < item.nearGap) item.nearGap = gap;
       }
       const overlap = item.x < px + pw - 6 && item.x + item.width > px + 6
         && item.y < py + ph - 4 && item.y + item.height > py + 6;
